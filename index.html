@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeMaster — سيد حياتك</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     AUTH SCREEN
+═══════════════════════════════════════ -->
+<div id="authScreen" class="screen active">
+  <div class="auth-bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="grid-lines"></div>
+  </div>
+  <div class="auth-container">
+    <div class="auth-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 60 60" fill="none">
+          <polygon points="30,4 56,18 56,42 30,56 4,42 4,18" stroke="url(#lg1)" stroke-width="2.5" fill="none"/>
+          <polygon points="30,14 46,23 46,37 30,46 14,37 14,23" stroke="url(#lg1)" stroke-width="1.5" fill="none" opacity="0.5"/>
+          <circle cx="30" cy="30" r="6" fill="url(#lg1)"/>
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f0c040"/>
+              <stop offset="100%" stop-color="#e07820"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h1 class="logo-text">LifeMaster</h1>
+      <p class="logo-sub">سيد حياتك — ابدأ رحلتك</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">تسجيل الدخول</button>
+        <button class="auth-tab" data-tab="register">حساب جديد</button>
+      </div>
+
+      <!-- Login -->
+      <div class="auth-form active" id="loginForm">
+        <div class="input-group">
+          <span class="input-icon">✉️</span>
+          <input type="email" id="loginEmail" placeholder="البريد الإلكتروني" autocomplete="email"/>
+        </div>
+        <div class="input-group">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="loginPass" placeholder="كلمة المرور" autocomplete="current-password"/>
+        </div>
+        <button class="btn-primary" onclick="handleLogin()">دخول</button>
+        <div class="divider"><span>أو</span></div>
+        <button class="btn-guest" onclick="handleGuestLogin()">⚡ دخول سريع كضيف</button>
+      </div>
+
+      <!-- Register -->
+      <div class="auth-form" id="registerForm">
+        <div class="input-group">
+          <span class="input-icon">👤</span>
+          <input type="text" id="regName" placeholder="الاسم الكامل"/>
+        </div>
+        <div class="input-group">
+          <span class="input-icon">✉️</span>
+          <input type="email" id="regEmail" placeholder="البريد الإلكتروني"/>
+        </div>
+        <div class="input-group">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="regPass" placeholder="كلمة المرور (8 أحرف على الأقل)"/>
+        </div>
+        <button class="btn-primary" onclick="handleRegister()">إنشاء الحساب</button>
+      </div>
+
+      <div class="auth-error" id="authError"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MAIN APP
+═══════════════════════════════════════ -->
+<div id="appScreen" class="screen">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-logo">⬡ LifeMaster</div>
+    </div>
+    <div class="topbar-center" id="topbarTitle">لوحة التحكم</div>
+    <div class="topbar-right">
+      <div class="xp-badge" id="topXP">
+        <span class="xp-icon">⚡</span>
+        <span id="xpDisplay">0 XP</span>
+      </div>
+      <div class="level-badge" id="topLevel">مستوى <span id="levelDisplay">1</span></div>
+      <button class="notif-btn" id="notifBtn" onclick="toggleNotifPanel()">
+        🔔 <span class="notif-dot" id="notifDot"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- NOTIFICATIONS PANEL -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-panel-header">
+      <h3>الإشعارات</h3>
+      <button onclick="clearNotifs()">مسح الكل</button>
+    </div>
+    <div class="notif-list" id="notifList">
+      <div class="notif-empty">لا توجد إشعارات</div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebarAvatar">👑</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebarName">المستخدم</div>
+        <div class="user-rank" id="sidebarRank">مبتدئ</div>
+      </div>
+    </div>
+
+    <div class="sidebar-xp-bar">
+      <div class="xp-bar-fill" id="sidebarXpFill" style="width:0%"></div>
+      <span class="xp-bar-label" id="sidebarXpLabel">0 / 100 XP</span>
+    </div>
+
+    <div class="nav-items">
+      <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+        <span class="nav-icon">🏠</span><span>لوحة التحكم</span>
+      </button>
+      <button class="nav-item" data-page="tasks" onclick="navigate('tasks')">
+        <span class="nav-icon">✅</span><span>المهام والجدول</span>
+      </button>
+      <button class="nav-item" data-page="money" onclick="navigate('money')">
+        <span class="nav-icon">💰</span><span>تنظيم المال</span>
+      </button>
+      <button class="nav-item" data-page="goals" onclick="navigate('goals')">
+        <span class="nav-icon">🎯</span><span>الأهداف والمشاريع</span>
+      </button>
+      <button class="nav-item" data-page="health" onclick="navigate('health')">
+        <span class="nav-icon">🥗</span><span>الصحة والنوم</span>
+      </button>
+      <button class="nav-item" data-page="fitness" onclick="navigate('fitness')">
+        <span class="nav-icon">💪</span><span>الرياضة</span>
+      </button>
+      <button class="nav-item" data-page="selfdev" onclick="navigate('selfdev')">
+        <span class="nav-icon">🧠</span><span>تطوير الذات</span>
+      </button>
+      <button class="nav-item" data-page="motivation" onclick="navigate('motivation')">
+        <span class="nav-icon">🌟</span><span>التحفيز والقصص</span>
+      </button>
+      <button class="nav-item" data-page="ai" onclick="navigate('ai')">
+        <span class="nav-icon">🤖</span><span>المساعد الذكي</span>
+      </button>
+      <button class="nav-item emergency-btn" data-page="emergency" onclick="navigate('emergency')">
+        <span class="nav-icon">🆘</span><span>غرفة الطوارئ</span>
+      </button>
+    </div>
+
+    <button class="logout-btn" onclick="handleLogout()">🚪 تسجيل الخروج</button>
+  </nav>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- ═══ PAGES ═══ -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ─── DASHBOARD ─── -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h2 id="dashGreeting">مرحباً 👋</h2>
+        <p id="dashDate"></p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card gold">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-val" id="statXP">0</div>
+          <div class="stat-lbl">نقاط الخبرة</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon">✅</div>
+          <div class="stat-val" id="statTasks">0</div>
+          <div class="stat-lbl">مهام مكتملة</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">💰</div>
+          <div class="stat-val" id="statSavings">0</div>
+          <div class="stat-lbl">إجمالي المدخرات</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-val" id="statGoals">0</div>
+          <div class="stat-lbl">أهداف نشطة</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h3>مهام اليوم</h3>
+          <div class="today-tasks" id="todayTasks">
+            <div class="empty-hint">لا توجد مهام اليوم — أضف مهمة من قسم المهام!</div>
+          </div>
+        </div>
+        <div class="dash-card">
+          <h3>ملخص المال</h3>
+          <div class="money-mini" id="moneyMini">
+            <div class="money-mini-row"><span>الدخل الكلي</span><span id="mmIncome">0</span></div>
+            <div class="money-mini-row"><span>المصروفات</span><span id="mmExpense" class="red">0</span></div>
+            <div class="money-mini-row"><span>المدخرات</span><span id="mmSave" class="green">0</span></div>
+            <div class="money-mini-row bold"><span>المتبقي</span><span id="mmLeft">0</span></div>
+          </div>
+        </div>
+        <div class="dash-card">
+          <h3>رحلتك 🏆</h3>
+          <div class="journey-card" id="journeyCard">
+            <div class="journey-level">المستوى <span id="jLevel">1</span></div>
+            <div class="journey-title" id="jTitle">مبتدئ</div>
+            <div class="xp-progress">
+              <div class="xp-fill" id="jXpFill" style="width:0%"></div>
+            </div>
+            <div class="xp-nums" id="jXpNums">0 / 100 XP للمستوى التالي</div>
+            <div class="journey-next" id="jNext">المستوى القادم: محترف ناشئ</div>
+          </div>
+        </div>
+        <div class="dash-card">
+          <h3>تحفيز اليوم ⚡</h3>
+          <div class="daily-quote" id="dailyQuote"></div>
+          <button class="btn-small" onclick="refreshQuote()">تحديث 🔄</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── TASKS ─── -->
+    <div class="page" id="page-tasks">
+      <div class="page-header">
+        <h2>المهام والجدول ✅</h2>
+        <button class="btn-add" onclick="openTaskModal()">+ إضافة مهمة</button>
+      </div>
+
+      <div class="tasks-filters">
+        <button class="filter-btn active" data-filter="all" onclick="filterTasks('all',this)">الكل</button>
+        <button class="filter-btn" data-filter="today" onclick="filterTasks('today',this)">اليوم</button>
+        <button class="filter-btn" data-filter="pending" onclick="filterTasks('pending',this)">قيد التنفيذ</button>
+        <button class="filter-btn" data-filter="done" onclick="filterTasks('done',this)">مكتملة</button>
+        <button class="filter-btn" data-filter="overdue" onclick="filterTasks('overdue',this)">متأخرة</button>
+      </div>
+
+      <div class="tasks-list" id="tasksList">
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <p>لا توجد مهام بعد</p>
+          <p class="empty-sub">ابدأ بإضافة مهمتك الأولى!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── MONEY ─── -->
+    <div class="page" id="page-money">
+      <div class="page-header">
+        <h2>تنظيم المال 💰</h2>
+        <button class="btn-add" onclick="openMoneyModal()">+ إضافة معاملة</button>
+      </div>
+
+      <div class="money-overview">
+        <div class="money-card income-card">
+          <div class="mc-icon">💵</div>
+          <div class="mc-label">إجمالي الدخل</div>
+          <div class="mc-val" id="totalIncome">0</div>
+        </div>
+        <div class="money-card expense-card">
+          <div class="mc-icon">🔻</div>
+          <div class="mc-label">المصروفات</div>
+          <div class="mc-val" id="totalExpense">0</div>
+        </div>
+        <div class="money-card balance-card">
+          <div class="mc-icon">⚖️</div>
+          <div class="mc-label">الرصيد المتبقي</div>
+          <div class="mc-val" id="totalBalance">0</div>
+        </div>
+      </div>
+
+      <div class="money-buckets">
+        <div class="bucket" id="bucket-savings">
+          <div class="bucket-icon">🏦</div>
+          <div class="bucket-name">المدخرات</div>
+          <div class="bucket-amount" id="bSavings">0</div>
+          <div class="bucket-bar"><div class="bucket-fill" id="bSavingsFill" style="width:0%"></div></div>
+        </div>
+        <div class="bucket" id="bucket-invest">
+          <div class="bucket-icon">📈</div>
+          <div class="bucket-name">الاستثمار</div>
+          <div class="bucket-amount" id="bInvest">0</div>
+          <div class="bucket-bar"><div class="bucket-fill green" id="bInvestFill" style="width:0%"></div></div>
+        </div>
+        <div class="bucket" id="bucket-essential">
+          <div class="bucket-icon">🏠</div>
+          <div class="bucket-name">الأساسيات</div>
+          <div class="bucket-amount" id="bEssential">0</div>
+          <div class="bucket-bar"><div class="bucket-fill blue" id="bEssentialFill" style="width:0%"></div></div>
+        </div>
+        <div class="bucket" id="bucket-emergency">
+          <div class="bucket-icon">🆘</div>
+          <div class="bucket-name">الطوارئ</div>
+          <div class="bucket-amount" id="bEmergency">0</div>
+          <div class="bucket-bar"><div class="bucket-fill red" id="bEmergencyFill" style="width:0%"></div></div>
+        </div>
+        <div class="bucket" id="bucket-entertainment">
+          <div class="bucket-icon">🎉</div>
+          <div class="bucket-name">الترفيه</div>
+          <div class="bucket-amount" id="bEntertain">0</div>
+          <div class="bucket-bar"><div class="bucket-fill purple" id="bEntertainFill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="transactions-section">
+        <h3>سجل المعاملات</h3>
+        <div class="transactions-list" id="transactionsList">
+          <div class="empty-state">
+            <div class="empty-icon">💳</div>
+            <p>لا توجد معاملات بعد</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── GOALS ─── -->
+    <div class="page" id="page-goals">
+      <div class="page-header">
+        <h2>الأهداف والمشاريع 🎯</h2>
+        <button class="btn-add" onclick="openGoalModal()">+ هدف جديد</button>
+      </div>
+      <div class="goals-list" id="goalsList">
+        <div class="empty-state">
+          <div class="empty-icon">🎯</div>
+          <p>لا توجد أهداف بعد — حدد هدفك الأول!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── HEALTH ─── -->
+    <div class="page" id="page-health">
+      <div class="page-header">
+        <h2>الصحة والرفاهية 🥗</h2>
+      </div>
+      <div class="health-grid">
+        <div class="health-card">
+          <h3>💧 شرب الماء</h3>
+          <div class="water-tracker">
+            <div class="water-glasses" id="waterGlasses"></div>
+            <div class="water-target">الهدف: <span id="waterTarget">8</span> أكواب</div>
+            <div class="water-current">اليوم: <span id="waterCurrent">0</span> أكواب</div>
+            <div class="water-btns">
+              <button class="btn-small" onclick="addWater()">+ كوب ماء</button>
+              <button class="btn-small outline" onclick="resetWater()">إعادة تعيين</button>
+            </div>
+          </div>
+        </div>
+        <div class="health-card">
+          <h3>😴 النوم</h3>
+          <div class="sleep-tracker">
+            <div class="sleep-hours-input">
+              <label>ساعات النوم الليلة:</label>
+              <input type="number" id="sleepHours" min="0" max="24" value="0" step="0.5"/>
+              <button class="btn-small" onclick="logSleep()">تسجيل</button>
+            </div>
+            <div class="sleep-history" id="sleepHistory"></div>
+          </div>
+        </div>
+        <div class="health-card">
+          <h3>🍽️ وجبات اليوم</h3>
+          <div class="meals-tracker">
+            <div class="meals-list" id="mealsList"></div>
+            <div class="add-meal-row">
+              <input type="text" id="mealInput" placeholder="اسم الوجبة"/>
+              <select id="mealType">
+                <option value="breakfast">إفطار</option>
+                <option value="lunch">غداء</option>
+                <option value="dinner">عشاء</option>
+                <option value="snack">وجبة خفيفة</option>
+              </select>
+              <button class="btn-small" onclick="addMeal()">إضافة</button>
+            </div>
+          </div>
+        </div>
+        <div class="health-card">
+          <h3>📊 إحصائيات الصحة</h3>
+          <div class="health-stats" id="healthStats">
+            <div class="hs-row"><span>متوسط النوم (7 أيام)</span><span id="avgSleep">—</span></div>
+            <div class="hs-row"><span>متوسط الماء اليومي</span><span id="avgWater">—</span></div>
+            <div class="hs-row"><span>أيام متتالية نظام صحي</span><span id="healthStreak">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── FITNESS ─── -->
+    <div class="page" id="page-fitness">
+      <div class="page-header">
+        <h2>الرياضة 💪</h2>
+        <button class="btn-add" onclick="openWorkoutModal()">+ تمرين جديد</button>
+      </div>
+      <div class="fitness-stats-row">
+        <div class="fit-stat"><span id="fitStreak">0</span><small>أيام متتالية</small></div>
+        <div class="fit-stat"><span id="fitTotal">0</span><small>إجمالي التمارين</small></div>
+        <div class="fit-stat"><span id="fitWeek">0</span><small>هذا الأسبوع</small></div>
+      </div>
+      <div class="workout-list" id="workoutList">
+        <div class="empty-state">
+          <div class="empty-icon">💪</div>
+          <p>لا توجد تمارين مسجلة بعد</p>
+          <p class="empty-sub">جسدك يستحق الاهتمام — ابدأ الآن!</p>
+        </div>
+      </div>
+      <div class="fitness-tips" id="fitnessTip">
+        <div class="tip-card">
+          <div class="tip-icon">💡</div>
+          <p id="fitTipText">30 دقيقة من الرياضة اليومية تغير حياتك بالكامل خلال 90 يوماً فقط!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SELF DEV ─── -->
+    <div class="page" id="page-selfdev">
+      <div class="page-header">
+        <h2>تطوير الذات 🧠</h2>
+        <button class="btn-add" onclick="openSkillModal()">+ مهارة جديدة</button>
+      </div>
+      <div class="skills-categories">
+        <div class="skill-category">
+          <h3>🎓 المهارات المهنية</h3>
+          <div class="skill-list" id="skillsPro"></div>
+        </div>
+        <div class="skill-category">
+          <h3>🤝 المهارات الشخصية</h3>
+          <div class="skill-list" id="skillsSoft"></div>
+        </div>
+        <div class="skill-category">
+          <h3>💻 المهارات التقنية</h3>
+          <div class="skill-list" id="skillsTech"></div>
+        </div>
+      </div>
+      <div class="reading-section">
+        <h3>📚 قائمة القراءة</h3>
+        <div class="add-book-row">
+          <input type="text" id="bookInput" placeholder="اسم الكتاب أو المقال..."/>
+          <button class="btn-small" onclick="addBook()">إضافة</button>
+        </div>
+        <div class="books-list" id="booksList"></div>
+      </div>
+    </div>
+
+    <!-- ─── MOTIVATION ─── -->
+    <div class="page" id="page-motivation">
+      <div class="page-header">
+        <h2>التحفيز والإلهام 🌟</h2>
+      </div>
+      <div class="motivation-tabs">
+        <button class="m-tab active" data-mt="quotes" onclick="switchMotivTab('quotes',this)">اقتباسات</button>
+        <button class="m-tab" data-mt="stories" onclick="switchMotivTab('stories',this)">قصص ملهمة</button>
+        <button class="m-tab" data-mt="challenges" onclick="switchMotivTab('challenges',this)">تحديات يومية</button>
+      </div>
+
+      <div class="m-tab-content active" id="mt-quotes">
+        <div class="quotes-grid" id="quotesGrid"></div>
+        <button class="btn-primary mt-20" onclick="loadMoreQuotes()">تحميل المزيد 🔄</button>
+      </div>
+      <div class="m-tab-content" id="mt-stories">
+        <div class="stories-list" id="storiesList"></div>
+      </div>
+      <div class="m-tab-content" id="mt-challenges">
+        <div class="challenges-list" id="challengesList"></div>
+      </div>
+    </div>
+
+    <!-- ─── AI ASSISTANT ─── -->
+    <div class="page" id="page-ai">
+      <div class="page-header ai-header">
+        <div class="ai-avatar">🤖</div>
+        <div>
+          <h2>المساعد الذكي</h2>
+          <p class="ai-status">متصل ومستعد للمساعدة</p>
+        </div>
+      </div>
+      <div class="chat-container">
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-msg bot">
+            <div class="msg-bubble">
+              مرحباً! أنا مساعدك الذكي في LifeMaster 🤖<br/>
+              أستطيع مساعدتك في تنظيم وقتك ومالك والإجابة على أي سؤال. كيف يمكنني مساعدتك اليوم؟
+            </div>
+          </div>
+        </div>
+        <div class="chat-quick-btns">
+          <button class="quick-btn" onclick="sendQuick('ساعدني في تنظيم يومي')">📅 نظّم يومي</button>
+          <button class="quick-btn" onclick="sendQuick('كيف أوفر المال؟')">💰 توفير المال</button>
+          <button class="quick-btn" onclick="sendQuick('أحتاج تحفيزاً الآن')">⚡ حفّزني</button>
+          <button class="quick-btn" onclick="sendQuick('ما هي مهاراتي التي يجب أطورها؟')">🧠 تطوير الذات</button>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter')sendMessage()"/>
+          <button class="chat-send-btn" onclick="sendMessage()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── EMERGENCY ROOM ─── -->
+    <div class="page" id="page-emergency">
+      <div class="emergency-bg">
+        <div class="em-glow"></div>
+      </div>
+      <div class="emergency-content">
+        <div class="em-header">
+          <div class="em-icon-big">🛡️</div>
+          <h2>غرفة الطوارئ</h2>
+          <p>أنت في مكان آمن. خذ نفساً عميقاً معي.</p>
+        </div>
+
+        <div class="em-mood-selector">
+          <p>كيف تشعر الآن؟</p>
+          <div class="mood-btns">
+            <button class="mood-btn" onclick="selectMood('angry','😡 غاضب')">😡<span>غاضب</span></button>
+            <button class="mood-btn" onclick="selectMood('anxious','😰 قلق')">😰<span>قلق</span></button>
+            <button class="mood-btn" onclick="selectMood('sad','😢 حزين')">😢<span>حزين</span></button>
+            <button class="mood-btn" onclick="selectMood('stressed','🤯 متوتر')">🤯<span>متوتر</span></button>
+            <button class="mood-btn" onclick="selectMood('lost','😶 ضائع')">😶<span>ضائع</span></button>
+            <button class="mood-btn" onclick="selectMood('tired','😩 منهك')">😩<span>منهك</span></button>
+          </div>
+        </div>
+
+        <div class="em-response" id="emResponse"></div>
+
+        <div class="em-tools">
+          <h3>أدوات الهدوء الفوري</h3>
+          <div class="em-tool-grid">
+            <button class="em-tool" onclick="startBreathing()">
+              <span class="et-icon">🌬️</span>
+              <span>تمرين التنفس</span>
+            </button>
+            <button class="em-tool" onclick="startGrounding()">
+              <span class="et-icon">🌱</span>
+              <span>تقنية التأريض</span>
+            </button>
+            <button class="em-tool" onclick="showAffirmations()">
+              <span class="et-icon">💎</span>
+              <span>تأكيدات إيجابية</span>
+            </button>
+            <button class="em-tool" onclick="showSOS()">
+              <span class="et-icon">🆘</span>
+              <span>حتاج مساعدة</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="em-exercise-area" id="emExerciseArea"></div>
+      </div>
+    </div>
+
+  </main><!-- end main-content -->
+</div><!-- end appScreen -->
+
+<!-- ═══════════════════════════════════════
+     MODALS
+═══════════════════════════════════════ -->
+
+<!-- Task Modal -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="taskModalTitle">إضافة مهمة جديدة</h3>
+      <button class="modal-close" onclick="closeModal('taskModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>عنوان المهمة *</label>
+        <input type="text" id="taskTitle" placeholder="ماذا تريد أن تنجز؟"/>
+      </div>
+      <div class="form-group">
+        <label>الوصف</label>
+        <textarea id="taskDesc" placeholder="تفاصيل إضافية..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>التاريخ *</label>
+          <input type="date" id="taskDate"/>
+        </div>
+        <div class="form-group">
+          <label>الوقت (للتذكير)</label>
+          <input type="time" id="taskTime"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>الأولوية</label>
+          <select id="taskPriority">
+            <option value="low">منخفضة 🟢</option>
+            <option value="medium" selected>متوسطة 🟡</option>
+            <option value="high">عالية 🔴</option>
+            <option value="urgent">عاجلة 🚨</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الفئة</label>
+          <select id="taskCategory">
+            <option value="work">عمل 💼</option>
+            <option value="personal">شخصي 👤</option>
+            <option value="health">صحة 🏥</option>
+            <option value="finance">مالي 💰</option>
+            <option value="study">دراسة 📚</option>
+            <option value="other">أخرى</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group notif-toggle">
+        <label class="toggle-label">
+          <input type="checkbox" id="taskNotif" checked/>
+          <span class="toggle-slider"></span>
+          تفعيل التذكيرات
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('taskModal')">إلغاء</button>
+      <button class="btn-primary" onclick="saveTask()">حفظ المهمة ✨</button>
+    </div>
+  </div>
+</div>
+
+<!-- Money Modal -->
+<div class="modal-overlay" id="moneyModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>إضافة معاملة مالية</h3>
+      <button class="modal-close" onclick="closeModal('moneyModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="money-type-selector">
+        <button class="mtype-btn active" data-type="income" onclick="selectMoneyType('income',this)">💵 دخل</button>
+        <button class="mtype-btn" data-type="expense" onclick="selectMoneyType('expense',this)">💸 مصروف</button>
+        <button class="mtype-btn" data-type="savings" onclick="selectMoneyType('savings',this)">🏦 مدخرات</button>
+        <button class="mtype-btn" data-type="invest" onclick="selectMoneyType('invest',this)">📈 استثمار</button>
+        <button class="mtype-btn" data-type="emergency" onclick="selectMoneyType('emergency',this)">🆘 طوارئ</button>
+      </div>
+      <div class="form-group">
+        <label>المبلغ *</label>
+        <input type="number" id="moneyAmount" placeholder="0.00" min="0" step="0.01"/>
+      </div>
+      <div class="form-group">
+        <label>الوصف / البند *</label>
+        <input type="text" id="moneyDesc" placeholder="مثال: راتب، إيجار، بقالة..."/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>الفئة</label>
+          <select id="moneyCategory">
+            <option value="essential">أساسيات 🏠</option>
+            <option value="food">طعام 🍽️</option>
+            <option value="transport">مواصلات 🚗</option>
+            <option value="health">صحة 💊</option>
+            <option value="entertainment">ترفيه 🎉</option>
+            <option value="education">تعليم 📚</option>
+            <option value="salary">راتب 💼</option>
+            <option value="freelance">عمل حر 💻</option>
+            <option value="other">أخرى</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>التاريخ</label>
+          <input type="date" id="moneyDate"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('moneyModal')">إلغاء</button>
+      <button class="btn-primary" onclick="saveMoney()">حفظ المعاملة ✨</button>
+    </div>
+  </div>
+</div>
+
+<!-- Goal Modal -->
+<div class="modal-overlay" id="goalModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>إضافة هدف جديد</h3>
+      <button class="modal-close" onclick="closeModal('goalModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>عنوان الهدف *</label>
+        <input type="text" id="goalTitle" placeholder="ما هو حلمك الكبير؟"/>
+      </div>
+      <div class="form-group">
+        <label>وصف الهدف</label>
+        <textarea id="goalDesc" placeholder="لماذا هذا الهدف مهم لك؟"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>الفئة</label>
+          <select id="goalCategory">
+            <option value="financial">💰 مالي</option>
+            <option value="career">💼 مهني</option>
+            <option value="health">🏥 صحي</option>
+            <option value="education">📚 تعليمي</option>
+            <option value="personal">👤 شخصي</option>
+            <option value="project">🚀 مشروع</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>تاريخ الانتهاء</label>
+          <input type="date" id="goalDeadline"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>نسبة الإنجاز الحالية: <span id="goalProgressLabel">0</span>%</label>
+        <input type="range" id="goalProgress" min="0" max="100" value="0" oninput="document.getElementById('goalProgressLabel').textContent=this.value"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('goalModal')">إلغاء</button>
+      <button class="btn-primary" onclick="saveGoal()">حفظ الهدف 🎯</button>
+    </div>
+  </div>
+</div>
+
+<!-- Workout Modal -->
+<div class="modal-overlay" id="workoutModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>تسجيل تمرين</h3>
+      <button class="modal-close" onclick="closeModal('workoutModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>نوع التمرين</label>
+        <select id="workoutType">
+          <option value="cardio">🏃 كارديو / جري</option>
+          <option value="weights">🏋️ أثقال</option>
+          <option value="yoga">🧘 يوغا</option>
+          <option value="swimming">🏊 سباحة</option>
+          <option value="cycling">🚴 دراجة</option>
+          <option value="home">🏠 تمارين منزلية</option>
+          <option value="walking">🚶 مشي</option>
+          <option value="sports">⚽ رياضة جماعية</option>
+          <option value="other">أخرى</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>المدة (دقيقة)</label>
+          <input type="number" id="workoutDuration" placeholder="30" min="1"/>
+        </div>
+        <div class="form-group">
+          <label>السعرات المحروقة (تقريبي)</label>
+          <input type="number" id="workoutCalories" placeholder="200" min="0"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>ملاحظات</label>
+        <input type="text" id="workoutNotes" placeholder="كيف شعرت؟ ما الذي أنجزته؟"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('workoutModal')">إلغاء</button>
+      <button class="btn-primary" onclick="saveWorkout()">تسجيل التمرين 💪</button>
+    </div>
+  </div>
+</div>
+
+<!-- Skill Modal -->
+<div class="modal-overlay" id="skillModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>إضافة مهارة جديدة</h3>
+      <button class="modal-close" onclick="closeModal('skillModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>اسم المهارة</label>
+        <input type="text" id="skillName" placeholder="مثال: Python، التفاوض، التصميم..."/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>الفئة</label>
+          <select id="skillCat">
+            <option value="pro">مهنية</option>
+            <option value="soft">شخصية</option>
+            <option value="tech">تقنية</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>مستوى الإتقان</label>
+          <select id="skillLevel">
+            <option value="1">مبتدئ</option>
+            <option value="2">متوسط</option>
+            <option value="3">متقدم</option>
+            <option value="4">خبير</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('skillModal')">إلغاء</button>
+      <button class="btn-primary" onclick="saveSkill()">إضافة المهارة 🧠</button>
+    </div>
+  </div>
+</div>
+
+<!-- Breathing Exercise Modal -->
+<div class="modal-overlay" id="breathingModal">
+  <div class="modal breathing-modal">
+    <div class="modal-header">
+      <h3>تمرين التنفس 🌬️</h3>
+      <button class="modal-close" onclick="closeModal('breathingModal');stopBreathing()">✕</button>
+    </div>
+    <div class="modal-body" style="text-align:center;">
+      <div class="breath-circle" id="breathCircle">
+        <div class="breath-text" id="breathText">استعد...</div>
+      </div>
+      <div class="breath-instruction" id="breathInstruction">سيبدأ التمرين خلال ثوانٍ</div>
+      <div class="breath-counter">الدورة <span id="breathCycle">0</span> / 4</div>
+    </div>
+  </div>
+</div>
+
+<!-- Level Up Modal -->
+<div class="modal-overlay" id="levelUpModal">
+  <div class="modal level-up-modal">
+    <div class="level-up-content">
+      <div class="lu-stars">⭐⭐⭐</div>
+      <h2>ارتقيت مستوى!</h2>
+      <div class="lu-level">المستوى <span id="luLevel">2</span></div>
+      <div class="lu-title" id="luTitle">محترف ناشئ</div>
+      <p id="luMessage">أحسنت! أنت تتقدم بقوة في رحلتك!</p>
+      <button class="btn-primary" onclick="closeModal('levelUpModal')">رائع! استمر 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
